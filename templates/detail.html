@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block judul %}OUTSTEP - {{ r.nama }}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+{% block isi %}
+{% set type_labels = {'Bolak-balik': 'Round trip', 'Loop': 'Loop', 'Sekali jalan': 'One way'} %}
+{% set activity_labels = {'Jalan': 'Walk', 'Jogging': 'Jogging', 'Lari': 'Run'} %}
+{% set display_activity = activity_labels.get(profil.aktivitas, profil.aktivitas) %}
+{% set suitable_activities = [] %}
+{% for act in r.aktivitas %}
+{% set _ = suitable_activities.append(activity_labels.get(act, act)) %}
+{% endfor %}
+
+<a class="link" href="javascript:history.back()">&larr; Back</a>
+<h2 style="font-size:30px;margin:10px 0">
+  {{ r.nama }}
+  {% if r.nama.startswith('Contoh') %}<span class="contoh">SAMPLE DATA</span>{% endif %}
+</h2>
+
+<div class="detailgrid">
+  <div class="kotak">
+    <div id="map"></div>
+    {% if not r.jalur %}
+      <p class="nomap">Starting point for all routes: {{ kampus.nama }}. No route path found. Place data/jalur/jalur_utama.gpx (one path from campus up to the longest route), or data/jalur/{{ r.id }}.gpx for this route.</p>
+    {% elif r.peringatan_jalur %}
+      <p class="nomap" style="color:var(--warn)">Warning: {{ r.peringatan_jalur }}</p>
+    {% elif r.jarak_awal_kampus > ambang %}
+      <p class="nomap" style="color:var(--warn)">Warning: this path starts {{ "%.0f"|format(r.jarak_awal_kampus * 1000) }} m away from {{ kampus.nama }}. Please double-check the GPX file.</p>
+    {% elif r.titik_akhir %}
+      <p class="nomap">Route starts from {{ kampus.nama }} and ends at the turnaround point ({{ "%.2f"|format(r.jarak_diukur) }} km from campus). Round trip: return along the same path.</p>
+    {% else %}
+      <p class="nomap">Route starts from {{ kampus.nama }}.</p>
+    {% endif %}
+  </div>
+
+  <div class="kotak">
+    <div class="stat">
+      <div><small>Total distance</small><b>{{ "%.2f"|format(r.jarak_total) }} km</b></div>
+      <div><small>Repeats</small><b>{{ r.ulang }}x</b></div>
+    </div>
+    <table>
+      <tr><td>Type</td><td>{{ type_labels.get(r.tipe, r.tipe) }}{% if r.tipe=='Bolak-balik' %} ({{ "%.2f"|format(r.jarak_diukur) }} km one way){% endif %}</td></tr>
+      <tr><td>Suitable for</td><td>{{ suitable_activities|join(', ') }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<section class="kotak" style="margin-top:20px">
+  <h3 style="margin-top:0">How it's calculated ({{ display_activity }})</h3>
+  <table>
+    <tr><td>Duration</td><td>{{ "%.2f"|format(r.jarak_total) }} km / {{ kecepatan }} km/h = {{ "%.0f"|format(r.durasi_menit) }} minutes</td></tr>
+    <tr><td>Calories per lap</td><td>{{ "%.0f"|format(r.kalori_putaran) }} kcal ({{ mode }})</td></tr>
+    <tr><td>MET formula benchmark</td><td>{{ met }} x {{ "%.0f"|format(profil.berat) }} kg x {{ "%.2f"|format(r.durasi_menit/60) }} hr = {{ "%.0f"|format(r.kalori_met) }} kcal</td></tr>
+    <tr><td>Repeat count</td><td>{{ "%.0f"|format(profil.target) }} / {{ "%.0f"|format(r.kalori_putaran) }}, rounded up = {{ r.ulang }}x</td></tr>
+    <tr><td>Total calories</td><td>{{ r.ulang }} x {{ "%.0f"|format(r.kalori_putaran) }} = {{ "%.0f"|format(r.total_kalori) }} kcal</td></tr>
+  </table>
+</section>
+
+<script id="map-data" type="application/json">
+  {
+    "campus": {{ kampus|tojson }},
+    "routePath": {{ (r.jalur or [])|tojson }},
+    "turnPoint": {{ (r.titik_akhir or none)|tojson }},
+    "oneWayKm": {{ ("%.2f"|format(r.jarak_diukur))|tojson }}
+  }
+</script>
+
+<script>
+  const mapData = JSON.parse(document.getElementById("map-data").textContent);
+  const campus = mapData.campus;
+  const routePath = mapData.routePath;
+  const turnPoint = mapData.turnPoint;
+  const oneWayKm = mapData.oneWayKm;
+
+  const map = L.map("map").setView([campus.lat, campus.lon], 16);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap contributors"
+  }).addTo(map);
+
+  L.marker([campus.lat, campus.lon])
+    .addTo(map)
+    .bindPopup("<b>" + campus.nama + "</b><br>Route starting point")
+    .openPopup();
+
+  if (Array.isArray(routePath) && routePath.length > 1) {
+    const line = L.polyline(routePath, { color: "#22d3ee", weight: 5 }).addTo(map);
+    if (turnPoint) {
+      L.circleMarker(turnPoint, {
+        radius: 9,
+        color: "#fbbf24",
+        fillColor: "#fbbf24",
+        fillOpacity: 0.9
+      })
+        .addTo(map)
+        .bindPopup("Turnaround point (" + oneWayKm + " km from campus)");
+    }
+    map.fitBounds(line.getBounds().extend([campus.lat, campus.lon]), { padding: [30, 30] });
+  }
+</script>
+{% endblock %}

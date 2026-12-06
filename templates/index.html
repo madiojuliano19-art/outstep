@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block judul %}OUTSTEP - Find Routes{% endblock %}
+{% block isi %}
+<section class="hero">
+  <div>
+    <h1>Workout routes that <span>fit your body</span></h1>
+    <p>Enter your weight, height, and calorie target. OUTSTEP calculates and recommends walking, jogging, or running routes around campus.</p>
+    <div class="langkah"><div><b>1</b>Fill profile</div><div><b>2</b>Calculate calories</div><div><b>3</b>Pick a route</div></div>
+  </div>
+  <div class="kotak">
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('rekomendasi') }}">
+      <div class="baris">
+        <label class="f">Weight (kg)<input type="number" step="0.1" name="berat" value="{{ form.get('berat','') }}" required></label>
+        <label class="f">Height (cm)<input type="number" step="0.1" name="tinggi" value="{{ form.get('tinggi','') }}" required></label>
+        <label class="f">Age<input type="number" name="umur" value="{{ form.get('umur','') }}" required></label>
+        <label class="f">Calorie target (kcal)<input type="number" name="target" value="{{ form.get('target','') }}" required></label>
+      </div>
+      <label class="f">Gender</label>
+      <div class="pil">
+        <label><input type="radio" name="gender" value="male" required {% if form.get('gender')=='male' %}checked{% endif %}><span>Male</span></label>
+        <label><input type="radio" name="gender" value="female" {% if form.get('gender')=='female' %}checked{% endif %}><span>Female</span></label>
+      </div>
+      <label class="f">Activity</label>
+      {% set label_aktivitas = {'Jalan': 'Walk', 'Jogging': 'Jogging', 'Lari': 'Run'} %}
+      <div class="pil">
+        {% for a in ['Jalan','Jogging','Lari'] %}
+         <label><input type="radio" name="aktivitas" value="{{ a }}" required {% if form.get('aktivitas')==a %}checked{% endif %}><span>{{ label_aktivitas[a] }}</span></label>
+           {% endfor %}
+      </div>
+
+      <button type="submit">Find routes</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

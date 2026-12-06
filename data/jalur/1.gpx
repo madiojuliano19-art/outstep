@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="OUTSTEP" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>PU - Jl. Ki Hajar Dewantara (1.0 km)</name>
+    <trkseg>
+      <trkpt lat="-6.284631" lon="107.170799"></trkpt>
+      <trkpt lat="-6.284257" lon="107.170359"></trkpt>
+      <trkpt lat="-6.284117" lon="107.170180"></trkpt>
+      <trkpt lat="-6.283921" lon="107.169943"></trkpt>
+      <trkpt lat="-6.283880" lon="107.169893"></trkpt>
+      <trkpt lat="-6.283742" lon="107.169744"></trkpt>
+      <trkpt lat="-6.283642" lon="107.169643"></trkpt>
+      <trkpt lat="-6.283544" lon="107.169553"></trkpt>
+      <trkpt lat="-6.283428" lon="107.169457"></trkpt>
+      <trkpt lat="-6.283025" lon="107.169150"></trkpt>
+      <trkpt lat="-6.282877" lon="107.169037"></trkpt>
+      <trkpt lat="-6.282534" lon="107.168775"></trkpt>
+      <trkpt lat="-6.282065" lon="107.168417"></trkpt>
+      <trkpt lat="-6.281933" lon="107.168311"></trkpt>
+      <trkpt lat="-6.281371" lon="107.167881"></trkpt>
+      <trkpt lat="-6.281282" lon="107.167814"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

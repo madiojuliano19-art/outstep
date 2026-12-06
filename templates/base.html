@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}OUTSTEP{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header><a class="logo" href="{{ url_for('index') }}">OUTSTEP</a><span class="slogan">Find Your Way. Move Your Way.</span></header>
+  <main>{% block isi %}{% endblock %}</main>
+  <footer>OUTSTEP - AI Project Group 6 | Calorie estimates are approximate only, not medical advice | Map: &copy; OpenStreetMap contributors</footer>
+</body>
+</html>

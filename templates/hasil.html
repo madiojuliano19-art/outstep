@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block judul %}OUTSTEP - Results{% endblock %}
+{% block isi %}
+{% set type_labels = {'Bolak-balik': 'Round trip', 'Loop': 'Loop', 'Sekali jalan': 'One way'} %}
+<section class="kotak" style="margin-bottom:18px">
+  <h2>Routes for you <span class="grad">({{ daftar|length }} routes)</span></h2>
+  <div class="chips">
+    <span class="chip">{{ profil.aktivitas }}</span><span class="chip">{{ "%.0f"|format(profil.berat) }} kg</span>
+    <span class="chip">{{ "%.0f"|format(profil.tinggi) }} cm</span><span class="chip">Target {{ "%.0f"|format(profil.target) }} kcal</span>
+    <span class="chip">{{ mode }}</span>
+  </div>
+  <a class="link" href="{{ url_for('index') }}">&larr; Change details</a>
+</section>
+{% for h in daftar %}
+<section class="kartu {% if loop.first and h.layak %}juara{% endif %}">
+  <div class="kepala">
+    <div><h2><span class="rank">#{{ loop.index }}</span>{{ h.nama }}</h2>
+      <div class="chips"><span class="chip">{{ type_labels.get(h.tipe, h.tipe) }}</span>
+      {% if h.nama.startswith('Contoh') %}<span class="contoh">SAMPLE DATA</span>{% endif %}</div></div>
+    {% if h.layak %}<span class="chip ok">{% if loop.first %}Best match{% else %}Suitable{% endif %}</span>{% else %}<span class="chip buruk">Repeat more than {{ maks_ulang }}x</span>{% endif %}
+  </div>
+  <div class="stat">
+    <div><small>Total distance</small><b>{{ "%.2f"|format(h.jarak_total) }} km</b></div>
+    <div><small>Duration</small><b>{{ "%.0f"|format(h.durasi_menit) }} min</b></div>
+    <div><small>Calories/lap</small><b>{{ "%.0f"|format(h.kalori_putaran) }}</b></div>
+    <div><small>Repeats</small><b>{{ h.ulang }}x</b></div>
+  </div>
+  <div class="bar"><i style="width:{{ [100, h.total_kalori / profil.target * 100]|min }}%"></i></div>
+  <p class="mini">Total {{ "%.0f"|format(h.total_kalori) }} kcal out of {{ "%.0f"|format(profil.target) }} kcal target</p>
+  <a class="link" href="{{ url_for('detail', rute_id=h.id, **profil) }}">View details and map &rarr;</a>
+</section>
+{% else %}
+<section class="kotak"><p>No routes available for this activity yet.</p></section>
+{% endfor %}
+{% endblock %}
