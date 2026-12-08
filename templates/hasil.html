@@ -28,6 +28,9 @@
   <div class="bar"><i style="width:{{ [100, h.total_kalori / profil.target * 100]|min }}%"></i></div>
   <p class="mini">Total {{ "%.0f"|format(h.total_kalori) }} kcal out of {{ "%.0f"|format(profil.target) }} kcal target</p>
   <a class="link" href="{{ url_for('detail', rute_id=h.id, **profil) }}">View details and map &rarr;</a>
+  {% if h.maps_url %}
+    <a class="link" href="{{ h.maps_url }}" target="_blank" rel="noopener noreferrer" style="margin-left:12px">Open in Google Maps &nearr;</a>
+  {% endif %}
 </section>
 {% else %}
 <section class="kotak"><p>No routes available for this activity yet.</p></section>
