@@ -253,7 +253,22 @@ def calc_route(route, profile):
         "layak": repeats <= MAX_REPEAT,
     })
     return item
-
+def build_maps_url(route):
+    path = route.get("jalur") or []
+    if not path:
+        return None
+    start_lat, start_lon = path[0]
+    end_point = route.get("titik_akhir")
+    if end_point and len(end_point) == 2:
+        end_lat, end_lon = end_point
+        if (start_lat, start_lon) != (end_lat, end_lon):
+            return (
+                f"https://www.google.com/maps/dir/?api=1"
+                f"&origin={start_lat},{start_lon}"
+                f"&destination={end_lat},{end_lon}"
+                f"&travelmode=walking"
+            )
+    return f"https://www.google.com/maps/search/?api=1&query={start_lat},{start_lon}"
 
 # ---------- 4. ROUTES ----------
 @app.route("/")
@@ -265,7 +280,7 @@ def index():
 def rekomendasi():
     if request.method == "GET":
         return redirect(url_for("index"))
-
+    
     profile, error = read_profile(request.form)
     if error:
         return render_template("index.html", form=request.form, error=error)
@@ -281,6 +296,8 @@ def rekomendasi():
 
     # sort feasible routes first, then smallest calorie surplus, then fewest repeats
     results.sort(key=lambda h: (not h["layak"], h["total_kalori"] - profile["target"], h["ulang"]))
+        for item in results:
+        item["maps_url"] = build_maps_url(item)
 
     return render_template(
         "hasil.html",
