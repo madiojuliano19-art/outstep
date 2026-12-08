@@ -296,7 +296,7 @@ def rekomendasi():
 
     # sort feasible routes first, then smallest calorie surplus, then fewest repeats
     results.sort(key=lambda h: (not h["layak"], h["total_kalori"] - profile["target"], h["ulang"]))
-        for item in results:
+    for item in results:
         item["maps_url"] = build_maps_url(item)
 
     return render_template(
